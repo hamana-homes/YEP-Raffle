@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raffle wheel · Hamana Homes Year-End Party</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#13301C;--deep:#0D2214;--forest:#1F4D2C;--leaf:#2E6B3E;--fresh:#E4EFDF;--ground:#F5F6F0;--ink:#17231B;--gold:#F2B53A;--clay:#9C3E12;--soft:#BFD6BC;--line:rgba(242,246,239,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ground);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:'Bricolage Grotesque',Figtree,sans-serif;letter-spacing:-.02em;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px max(3vw,16px)}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{background:#fff;border-radius:14px;padding:6px 10px;display:flex}
+.logo img{height:40px;display:block}
+.brand h1{font-size:clamp(24px,3vw,34px);line-height:1.05}
+.brand p{margin:0;color:var(--soft);font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:rgba(242,246,239,.06);color:var(--ground);font-weight:700}
+.btn:hover{background:rgba(242,246,239,.12)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.btn.cream{background:var(--ground);border-color:var(--ground);color:var(--ink)}
+.btn.red{background:var(--clay);border-color:var(--clay);color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px;padding:0 max(3vw,16px) 28px;max-width:1500px;margin:0 auto}
+.main{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.now{font-weight:800;font-size:13px;color:var(--gold);letter-spacing:.06em}
+.prize{font-size:clamp(30px,4.6vw,56px);line-height:1.05}
+.count{color:var(--soft);font-weight:600}
+.wheelbox{--w:min(100%,74vh,760px);position:relative;width:var(--w);aspect-ratio:1;margin-top:calc(var(--w) * .055 + 6px)}
+.wheelbox canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.pin{position:absolute;left:50%;top:-5.8%;transform:translateX(-50%);width:6.4%;height:auto;aspect-ratio:60/82;overflow:visible;z-index:2;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));pointer-events:none}
+.spin{position:absolute;inset:0;margin:auto;width:22%;height:22%;border-radius:50%;border:6px solid var(--ground);background:var(--forest);color:#fff;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:calc(var(--w) * .055);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.spin:disabled{opacity:.85;cursor:default}
+.under{margin-top:14px;min-height:64px}
+.under small{display:block;font-weight:800;font-size:12px;color:var(--soft);letter-spacing:.06em}
+.under strong{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(24px,3vw,36px)}
+.side{display:flex;flex-direction:column;gap:16px}
+/* Stage view: just the wheel, big, for the projector */
+body.on-stage .side,body.on-stage .hide-stage{display:none!important}
+body.on-stage .stage{grid-template-columns:minmax(0,1fr);max-width:none}
+body.on-stage{height:100vh;overflow:hidden}
+body.on-stage .stage{padding-bottom:0}
+body.on-stage .under{min-height:0;margin-top:8px}
+body.on-stage .prize{font-size:clamp(28px,min(5.4vw,7vh),76px)}
+body.on-stage .top{padding-top:10px;padding-bottom:6px}
+body.on-stage .now{font-size:15px}
+#stageBtn.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.panel{background:rgba(242,246,239,.06);border:1px solid var(--line);border-radius:20px;padding:18px}
+.panel h2{font-size:20px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel h2 span{font-family:Figtree,sans-serif;font-size:13px;color:var(--soft);font-weight:600;letter-spacing:0}
+.prz{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;border:1.5px solid transparent;background:none;color:inherit;width:100%;text-align:left}
+.prz[aria-pressed=true]{border-color:var(--gold);background:rgba(242,181,58,.1)}
+.prz .nm{flex:1;font-weight:700}
+.prz .ct{font-size:13px;color:var(--soft);white-space:nowrap}
+.prz .bar{height:4px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}
+.prz .bar i{display:block;height:100%;background:var(--gold)}
+.list{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.row b{font-family:'Bricolage Grotesque',sans-serif;font-size:16px;white-space:nowrap}
+.row span{color:var(--soft);text-align:right}
+.muted{color:var(--soft);font-size:14px;margin:0}
+.edit{display:flex;gap:8px;margin-top:10px}
+.edit input{flex:1;height:44px;border-radius:10px;border:1.5px solid var(--line);background:rgba(0,0,0,.2);color:var(--ground);padding:0 12px;font:16px Figtree,sans-serif}
+.edit input.n{flex:0 0 64px}
+.part{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+.part .nav{flex:0 0 40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:rgba(0,0,0,.2);color:var(--ground);font-size:20px;font-weight:800}
+.part .nav:disabled{opacity:.3}
+.part .mid{flex:1;text-align:center;line-height:1.25}
+.part .mid small{display:block;font-size:12px;color:var(--soft);font-weight:700;letter-spacing:.06em}
+.part .mid b{display:block;color:var(--gold);font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.part .mid span{font-size:13px;color:var(--soft)}
+.nextpart{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;background:var(--gold);color:#17231B;font:800 15px Figtree,sans-serif;text-align:left;line-height:1.3}
+.nextpart small{display:block;font-weight:600;font-size:13px}
+.partdone{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(228,239,223,.08);color:var(--fresh);font-weight:700;font-size:14px}
+.seg{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--gold);margin:14px 4px 4px;text-transform:uppercase}
+.seg:first-child{margin-top:2px}.seg span{color:var(--soft);font-weight:600;text-transform:none;letter-spacing:0}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:99px;vertical-align:2px;margin-right:6px}
+.tag.minor{background:var(--fresh);color:var(--forest)}.tag.major{background:var(--gold);color:#17231B}
+.prz .dn{display:block;font-size:12.5px;color:var(--soft);font-weight:500;margin-top:2px}
+.edit select{height:44px;border-radius:10px;border:1.5px solid var(--line);background:rgba(0,0,0,.2);color:var(--ground);padding:0 8px;font:15px Figtree,sans-serif}
+.edit select option{color:#17231B}
+.rule{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--soft)}
+.rule select{flex:1;height:40px;border-radius:10px;border:1.5px solid var(--line);background:rgba(0,0,0,.2);color:var(--ground);padding:0 8px;font:14px Figtree,sans-serif}
+.rule select option{color:#17231B}
+.donor{color:var(--fresh);font-weight:600;font-size:clamp(15px,1.6vw,19px)}
+.card .from{font-size:16px;color:var(--soft)}
+.x{background:none;border:0;color:var(--soft);font-size:20px;width:32px;height:32px}
+/* winner card */
+.veil{position:fixed;inset:0;background:rgba(5,15,8,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.veil[hidden]{display:none}
+.card{width:min(860px,100%);max-height:94vh;overflow:auto;background:var(--forest);border:2px solid rgba(242,246,239,.25);border-radius:28px;padding:clamp(22px,4vw,44px);text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;box-shadow:0 40px 100px rgba(0,0,0,.5)}
+.card.sorry{background:#5B2A12}
+.card .lead{font-weight:800;font-size:14px;letter-spacing:.08em;color:var(--gold)}
+.card .who{font-size:clamp(40px,7.2vw,96px);line-height:1}
+@media(min-width:600px){.card .who{white-space:nowrap}}
+.card .fam{font-size:clamp(18px,2.4vw,26px);font-weight:700;color:var(--fresh)}
+.card .wins{font-size:18px;color:var(--soft)}
+.card .wins b{color:#fff}
+.timer{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
+.clock{min-width:150px;padding:6px 22px;border-radius:20px;background:var(--deep);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(70px,10vw,120px);line-height:1.1;color:#fff}
+.clock.up{color:var(--gold);font-size:clamp(44px,6vw,72px);padding:16px 26px}
+.timer p{margin:0;max-width:260px;text-align:left;font-weight:700;font-size:18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.acts .btn{min-height:52px;font-size:17px}
+.link{background:none;border:0;color:var(--fresh);text-decoration:underline;font-weight:600}
+.dialog{width:min(620px,100%);background:var(--forest);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--soft)}
+.sync i{width:9px;height:9px;border-radius:50%;background:#7c8a80;display:inline-block}
+.sync.ok i{background:#6CCB7A}.sync.wait i{background:var(--gold)}
+.dialog input.url{width:100%;height:44px;border-radius:10px;border:1.5px solid var(--line);background:rgba(0,0,0,.2);color:var(--ground);padding:0 12px;font:14px Figtree,sans-serif}
+.hist{border:1.5px solid var(--line);border-radius:12px;max-height:44vh;overflow:auto}
+.hist table{width:100%;border-collapse:collapse;font-size:13.5px}
+.hist th,.hist td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.hist th{position:sticky;top:0;background:var(--forest);font-size:12px;color:var(--soft)}
+.hist td.w{font-weight:800;white-space:nowrap}.hist td.w.won{color:#8FE09B}.hist td.w.miss{color:var(--gold)}.hist td.w.undo{color:#F0A27A}
+.dialog textarea{width:100%;min-height:240px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.2);color:var(--ground);padding:12px;font:15px/1.5 Figtree,sans-serif}
+@media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.wheelbox{--w:min(100%,92vw)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo"><img src="logo.png" alt="Hamana Homes, Magalang, Pampanga"></span>
+    <div><h1>Raffle wheel</h1><p>Hamana Homes year-end party · one slice per house</p></div></div>
+  <div class="tools">
+    <button class="btn" id="sound" aria-pressed="true">Sound on</button>
+    <button class="btn hide-stage" id="histBtn">History <span class="sync" id="sync"><i></i></span></button>
+    <button class="btn hide-stage" id="housesBtn">Houses</button>
+    <button class="btn" id="stageBtn" aria-pressed="false">Stage view</button>
+    <button class="btn" id="full">Full screen</button>
+  </div>
+</header>
+
+<div class="stage">
+  <main class="main">
+    <span class="now" id="now">NOW DRAWING</span>
+    <h2 class="prize disp" id="prize">Prize</h2>
+    <span class="donor" id="donor"></span>
+    <span class="count" id="count"></span>
+    <div class="wheelbox">
+      <canvas id="wheel" width="1200" height="1200" aria-label="Raffle wheel"></canvas>
+      <svg class="pin" viewBox="0 0 60 82" aria-hidden="true"><path d="M30 78 7 38A25 25 0 1 1 53 38Z" fill="#F2B53A" stroke="#17231B" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="29" r="9" fill="#1F4D2C"/></svg>
+      <button class="spin" id="spinBtn">SPIN</button>
+    </div>
+    <div class="under" id="under"><small>PRESS SPIN OR THE SPACE BAR</small><strong id="pick">&nbsp;</strong></div>
+  </main>
+
+  <aside class="side">
+    <section class="panel">
+      <h2>Prizes <span>tap one to draw it</span></h2>
+      <div id="prizes"></div>
+      <form class="edit" id="addPrize"><input id="pName" placeholder="Add a prize" aria-label="Prize name"><select id="pTier" aria-label="Minor or major"><option value="minor">Minor</option><option value="major">Major</option></select><input class="n" id="pCount" type="number" min="1" value="1" aria-label="How many winners"><button class="btn gold">Add</button></form>
+      <label class="rule">Who can win <select id="rule"><option value="tier">One minor and one major per house</option><option value="once">One prize per house</option><option value="any">Anyone can win again</option></select></label>
+    </section>
+    <section class="panel">
+      <h2>Winners <span id="wCount"></span></h2>
+      <div class="list" id="winners"></div>
+    </section>
+    <section class="panel">
+      <h2>No answer <span>back on the wheel next prize</span></h2>
+      <div class="list" id="absent"></div>
+      <div class="acts" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="undo">Undo last winner</button><button class="btn" id="reset">Start over</button></div>
+    </section>
+  </aside>
+</div>
+
+<div class="veil" id="winVeil" hidden>
+  <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="who">
+    <span class="lead" id="lead">AND THE WINNER IS</span>
+    <h2 class="who disp" id="who"></h2>
+    <span class="fam" id="fam"></span>
+    <span class="wins" id="wins"></span>
+    <span class="from" id="from"></span>
+    <div class="timer"><span class="clock disp" id="clock">5</span><p id="tip">Call out the house. They have 5 seconds to answer!</p></div>
+    <div class="acts">
+      <button class="btn cream" id="confirm">They're here: confirm win</button>
+      <button class="btn gold" id="again">Not here: draw again</button>
+    </div>
+    <button class="link" id="restart">Restart the count</button>
+  </div>
+</div>
+
+<div class="veil" id="histVeil" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="histH">
+    <h2 id="histH">Raffle history <small class="muted" style="font-size:12px;font-weight:600">· wheel version 13</small></h2>
+    <p class="muted">Every spin is kept on this computer, even with no internet and even after Start over. When the Google Sheet is linked, each spin is also added there. If the internet drops, spins wait here and send by themselves once it's back.</p>
+    <p id="syncLine" style="font-weight:700"></p>
+    <div class="hist"><table><thead><tr><th>Time</th><th>Raffle</th><th>House</th><th>Prize</th><th>What happened</th></tr></thead><tbody id="histRows"></tbody></table></div>
+    <label class="muted" for="sheetUrl">Google Sheet link (the web app link that ends in /exec)</label>
+    <input class="url" id="sheetUrl" placeholder="https://script.google.com/macros/s/…/exec">
+    <div class="acts" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" id="csvBtn">Download history</button><button class="btn" id="resend">Send everything again</button><button class="btn" id="histClose">Close</button><button class="btn gold" id="sheetSave">Save link</button></div>
+  </div>
+</div>
+
+<div class="veil" id="houseVeil" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="hH">
+    <h2 id="hH">Houses on the wheel</h2>
+    <p class="muted">One house per line: block and lot, then the names. Example: <b>24 7 Kim Belali, Rainer Belali</b></p>
+    <textarea id="houseText" aria-label="Houses"></textarea>
+    <div class="acts" style="justify-content:flex-end"><button class="btn" id="hCancel">Cancel</button><button class="btn gold" id="hSave">Save houses</button></div>
+  </div>
+</div>
+
+<script>
+{
+const HOUSES = [{"b": 8, "l": 19, "n": ["Famela", "Jezreel", "Joy"], "p": 4}, {"b": 9, "l": 3, "n": ["CJ", "Luvi", "Aiko"], "p": 5}, {"b": 9, "l": 35, "n": ["Tom Trajano", "Shoney Trajano", "Ernie Trajano", "Rosalie Trajano"], "p": 4}, {"b": 10, "l": 21, "n": ["Maricar Tungcul", "Jeorlene Galve"], "p": 4}, {"b": 11, "l": 18, "n": ["Mark", "KC", "Ashley"], "p": 4}, {"b": 11, "l": 20, "n": ["Jim", "Nuriah", "Hidayah"], "p": 3}, {"b": 11, "l": 62, "n": ["Crimson", "Fatima", "Henry", "Maimai"], "p": 4}, {"b": 14, "l": 12, "n": ["Maricar", "Mars", "Quirino"], "p": 4}, {"b": 14, "l": 8, "n": ["Onin", "Ana", "Anita Celi"], "p": 4}, {"b": 24, "l": 1, "n": ["Fernando", "Maan"], "p": 4}, {"b": 24, "l": 23, "n": ["Anabel", "Ryan", "Nikki"], "p": 5}, {"b": 24, "l": 25, "n": ["Analou", "Erwin"], "p": 4}, {"b": 24, "l": 26, "n": ["Cristina Cervantes"], "p": 1}, {"b": 24, "l": 5, "n": ["Marlon", "Zen", "MJ"], "p": 3}, {"b": 24, "l": 7, "n": ["Kim Belali", "Rainer Belali"], "p": 2}, {"b": 25, "l": 52, "n": ["Vin Cruz", "Charo Cruz"], "p": 2}, {"b": 25, "l": 56, "n": ["Dion", "Febie"], "p": 2}, {"b": 27, "l": 2, "n": ["Jen Campos", "Luke Campos"], "p": 2}, {"b": 27, "l": 6, "n": ["Arlie", "Sam"], "p": 4}, {"b": 29, "l": 10, "n": ["Jade", "Cynthia", "Edmund"], "p": 4}, {"b": 29, "l": 2, "n": ["Robert Mendoza", "Ginie Mendoza"], "p": 2}, {"b": 31, "l": 2, "n": ["Kenji Daza", "Dianne Mendoza", "Joy Reyes"], "p": 4}, {"b": 31, "l": 14, "n": ["Renz Concepcion", "Christine Concepcion"], "p": 3}, {"b": 35, "l": 1, "n": ["Che (Tita Misty)", "Patricia Ruar"], "p": 2}, {"b": 36, "l": 3, "n": ["Ken Olego", "Joann Olego"], "p": 4}, {"b": 37, "l": 10, "n": ["Carla Stillwell", "Roland Stillwell"], "p": 2}, {"b": 37, "l": 17, "n": ["Chrismer", "Lhalaine"], "p": 3}, {"b": 37, "l": 2, "n": ["Abigail Rollen", "Fitz Rollen"], "p": 4}, {"b": 37, "l": 9, "n": ["Angie", "Charles"], "p": 2}, {"b": 38, "l": 10, "n": ["Hiro Taruc", "Diana Taruc"], "p": 5}, {"b": 38, "l": 14, "n": ["Sam Alexis"], "p": 1}, {"b": 38, "l": 16, "n": ["Cinderella Cuya", "Lord Mabalot", "Paeng"], "p": 3}, {"b": 38, "l": 2, "n": ["Alfie", "Kail"], "p": 3}, {"b": 38, "l": 27, "n": ["Yna", "Denise", "Fancesca", "Kristofer"], "p": 4}, {"b": 38, "l": 37, "n": ["Ramil Agulto", "Fam Agulto", "Ivan Agulto", "Kamyl Agulto", "Klaudine Agulto"], "p": 5}, {"b": 38, "l": 38, "n": ["Katrina Jane Buluran", "Kelly Buluran"], "p": 2}, {"b": 38, "l": 45, "n": ["Des", "Buds", "Daniel", "Derek"], "p": 5}, {"b": 38, "l": 48, "n": ["Pilar De Gula", "Joe Alvin C. De Gula"], "p": 5}, {"b": 39, "l": 6, "n": ["Kelly", "Grace"], "p": 3}, {"b": 39, "l": 11, "n": ["Gina"], "p": 3}, {"b": 39, "l": 4, "n": ["Mary Grace Solis"], "p": 1}, {"b": 39, "l": 8, "n": ["Jeffrey Saballo", "Eliamarnie Saballo"], "p": 4}, {"b": 41, "l": 1, "n": ["Ryan", "Raqy", "Rika", "Rhiza"], "p": 5}, {"b": 41, "l": 6, "n": ["James"], "p": 1}, {"b": 42, "l": 10, "n": ["Lhiane", "LJ"], "p": 2}, {"b": 42, "l": 14, "n": ["Zeny", "Rey", "Zel"], "p": 3}, {"b": 42, "l": 17, "n": ["Nino Bondoc", "Crystel Bondoc"], "p": 4}];
+// From the Year-End Party program flow, in the order they get drawn
+const SEGS = [
+  { id: 's1', time: '5:35 PM', name: 'Homeowner introductions & exchange gift' },
+  { id: 's2', time: '6:35 PM', name: 'Prince & Princess of the Night' },
+  { id: 's3', time: '7:00 PM', name: 'Thanksgiving feast' },
+  { id: 's4', time: '7:50 PM', name: '1st set of games (kids)' },
+  { id: 's5', time: '8:20 PM', name: 'King & Queen of the Night' },
+  { id: 's6', time: '9:20 PM', name: 'Major raffle draw' },
+  { id: 'sx', time: '', name: 'Extra prizes (not in the program yet)' },
+  { id: 'su', time: '', name: 'Added tonight' },
+];
+const HH = 'Hamana Homes', TACO = 'Fatima Agulto · B38 L37', GU = 'Sah Garcia & Abigail Rollen · B37 L2', ANGIE = 'Angie · B36 L7', JADE = 'Jade Castro · B29 L10';
+const PRIZES = [
+  ['s1', 'minor', 'Bench bag', 1, ''],
+  ['s1', 'minor', 'Body wash', 1, ANGIE],
+  ['s1', 'minor', 'Beef tacos (2 stubs each)', 2, TACO],
+  ['s2', 'minor', 'Champion cap', 1, ''],
+  ['s2', 'minor', 'Body wash', 1, ANGIE],
+  ['s2', 'minor', 'Beef tacos (2 stubs each)', 2, TACO],
+  ['s3', 'minor', 'Noche Buena pack', 3, HH],
+  ['s3', 'major', 'GU shoes', 1, GU],
+  ['s3', 'major', 'Hanabishi coffee maker', 1, HH],
+  ['s3', 'major', 'Louis Vuitton Monogram Canvas tray', 1, 'Carla Stillwell · B37 L10'],
+  ['s4', 'minor', 'Noche Buena pack', 2, HH],
+  ['s4', 'minor', 'Lego set', 1, 'Ivan Agulto · B38 L37'],
+  ['s4', 'minor', 'GU T-shirt', 1, GU],
+  ['s4', 'major', 'Hanabishi electric kettle', 1, HH],
+  ['s5', 'minor', 'Beef tacos (2 stubs)', 1, TACO],
+  ['s5', 'major', 'Hanabishi oven toaster', 1, HH],
+  ['s5', 'major', 'Hanabishi rice cooker', 1, HH],
+  ['s6', 'major', 'Rattan bag', 1, ''],
+  ['s6', 'major', 'Multicooker', 1, 'Marivec Punzalan · B10 L20'],
+  ['s6', 'major', 'Geoffrey Beene watch', 1, ''],
+  ['s6', 'major', 'French Connection watch', 1, ''],
+  ['sx', 'minor', 'Toyota GR travel mug', 1, JADE],
+  ['sx', 'minor', 'Toyota air compressor', 1, JADE],
+  ['sx', 'major', 'Toyota early warning signs', 1, JADE],
+].map(([seg, tier, name, n, donor], i) => ({ id: 'p' + (i + 1), seg, tier, name, n, donor }));
+const KEY = 'hamana-raffle-v2';
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hid = (h) => h.b + '-' + h.l;
+const label = (h) => `B${h.b} L${h.l}`;
+const famOf = (h) => h.n.length ? (h.n.length > 3 ? h.n.slice(0, 3).join(', ') + ' + ' + (h.n.length - 3) : h.n.join(', ')) : '';
+
+let S;
+function fresh() { return { houses: HOUSES, prizes: PRIZES, cur: 'p1', winners: [], absent: [], sound: true, rule: 'tier', namesV: 2 }; }
+function load(d) { S = d && d.houses ? d : (() => { try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { return fresh(); } })();
+  // names updated from the attendance sheet: fill them into a wheel that was already saved
+  if (S.namesV !== 2) { const by = new Map(HOUSES.map((h) => [hid(h), h.n])); S.houses.forEach((h) => { if (by.has(hid(h))) h.n = by.get(hid(h)); }); S.winners.forEach((w) => { const h = S.houses.find((x) => hid(x) === w.h); if (h) w.fam = famOf(h); }); S.namesV = 2; save(); }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+window.claude?.hot?.snapshot?.(() => S);
+
+const TIER = { minor: 'Minor', major: 'Major' };
+// Who is off the wheel for prize p, based on the rule picked in the Prizes panel
+const winnersFor = (p) => { const r = S.rule || 'tier'; if (r === 'any') return new Set(S.winners.filter((w) => p && w.p === p.id).map((w) => w.h)); return new Set(S.winners.filter((w) => r === 'once' || !p || (w.tier || 'minor') === p.tier || w.p === p.id).map((w) => w.h)); };
+const ruleNote = (p) => { const r = S.rule || 'tier'; if (!p || r === 'any') return ''; return r === 'once' ? ' · hasn\u2019t won yet' : ` · hasn\u2019t won a ${p.tier} prize yet`; };
+const raffleNo = (p) => S.prizes.indexOf(p) + 1;
+// The program is shown one part at a time
+const parts = () => { const ids = []; S.prizes.forEach((x) => { if (!ids.includes(x.seg)) ids.push(x.seg); }); return ids.map((id) => SEGS.find((g) => g.id === id) || { id, name: 'Other prizes', time: '' }); };
+const inPart = (id) => S.prizes.filter((x) => x.seg === id);
+const partDone = (id) => inPart(id).every((x) => winsFor(x) >= x.n);
+const viewPart = () => { const ps = parts(); if (!ps.some((g) => g.id === S.view)) S.view = (curPrize() || {}).seg || ps[0]?.id; return S.view; };
+function goPart(id, pick) { S.view = id; if (pick) { const x = inPart(id).find((y) => winsFor(y) < y.n) || inPart(id)[0]; if (x) S.cur = x.id; } save(); render(); }
+const donorLine = (p) => p.donor ? `Donated by ${p.donor}` : (p.seg === 'su' ? '' : 'From a kind neighbor');
+const curPrize = () => S.prizes.find((p) => p.id === S.cur) || S.prizes[0];
+const winsFor = (p) => S.winners.filter((w) => w.p === p.id).length;
+// On the wheel: houses that haven't won, and didn't miss their call for this prize
+const pool = () => { const p = curPrize(), w = winnersFor(p); const skip = new Set(S.absent.filter((a) => p && a.p === p.id).map((a) => a.h)); return S.houses.filter((h) => !w.has(hid(h)) && !skip.has(hid(h))); };
+
+// ---- wheel drawing ----
+const cv = $('wheel'), ctx = cv.getContext('2d');
+let angle = 0, spinning = false, slices = [];
+const COLS = ['#1F4D2C', '#F5F6F0', '#2E6B3E', '#E4EFDF'];
+function draw() {
+  slices = pool();
+  const W = cv.width, R = W / 2, n = Math.max(slices.length, 1), a = (Math.PI * 2) / n;
+  ctx.clearRect(0, 0, W, W);
+  ctx.save(); ctx.translate(R, R);
+  ctx.beginPath(); ctx.arc(0, 0, R - 2, 0, Math.PI * 2); ctx.fillStyle = '#F5F6F0'; ctx.fill();
+  ctx.rotate(angle);
+  for (let i = 0; i < n; i++) {
+    const h = slices[i];
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R - 22, i * a, (i + 1) * a); ctx.closePath();
+    const c = n % 2 && i === n - 1 ? '#F2B53A' : COLS[i % 4]; ctx.fillStyle = c; ctx.fill();
+    ctx.strokeStyle = 'rgba(23,35,27,.25)'; ctx.lineWidth = 2; ctx.stroke();
+    if (!h) continue;
+    ctx.save(); ctx.rotate(i * a + a / 2); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    const dark = c === '#1F4D2C' || c === '#2E6B3E';
+    ctx.fillStyle = dark ? '#F5F6F0' : '#17231B';
+    const fs = Math.max(16, Math.min(40, (R * a) * 0.55));
+    ctx.font = `800 ${fs}px "Bricolage Grotesque", Figtree, sans-serif`;
+    ctx.fillText(label(h), R - 92, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(R, R, R - 12, 0, Math.PI * 2); ctx.lineWidth = 20; ctx.strokeStyle = '#17231B'; ctx.stroke();
+  for (let i = 0; i < 48; i++) { const t = (i / 48) * Math.PI * 2; ctx.beginPath(); ctx.arc(R + Math.cos(t) * (R - 12), R + Math.sin(t) * (R - 12), 5, 0, Math.PI * 2); ctx.fillStyle = i % 2 ? '#F2B53A' : '#F5F6F0'; ctx.fill(); }
+}
+// Which slice is under the pin (pin at top = -90deg)
+function under() { const n = slices.length; if (!n) return null; const a = (Math.PI * 2) / n; let t = (-Math.PI / 2 - angle) % (Math.PI * 2); if (t < 0) t += Math.PI * 2; return { i: Math.floor(t / a) % n, h: slices[Math.floor(t / a) % n] }; }
+
+// ---- sound ----
+let ac;
+// Browsers keep sound muted until the page is tapped, so wake it up on the first tap or key press
+function wake() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch {} }
+['pointerdown', 'keydown', 'touchstart'].forEach((ev) => addEventListener(ev, wake, { capture: true }));
+function tone(f, d, v = 0.25, type = 'triangle', at = 0, slide = 0) {
+  if (!S.sound) return; try { wake(); const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.05); } catch {} }
+// click of the wheel passing a peg
+function tick(f = 1400, d = 0.04, v = 0.35) { tone(f, d, v, 'square'); }
+// "ta-da" when the wheel stops
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.7 : 0.18, 0.3, 'triangle', i * 0.12)); tone(1047, 0.7, 0.12, 'sawtooth', 0.36); }
+// countdown beep
+function beep() { tone(880, 0.12, 0.3, 'sine'); }
+// sad trombone for SORRY
+function sorry() { [[392, 0.35], [370, 0.35], [349, 0.35]].forEach(([f, d], i) => tone(f, d, 0.3, 'sawtooth', i * 0.4)); tone(330, 1.1, 0.3, 'sawtooth', 1.2, 300); }
+// cheer when a win is confirmed
+// winner confirmed: bright chime run going up, then a few sparkles
+function bell(f, at, v, d = 1.2) { tone(f, d, v, 'sine', at); tone(f * 2, d * 0.6, v * 0.3, 'sine', at); tone(f * 3, d * 0.3, v * 0.12, 'sine', at); }
+function cheer() { if (!S.sound) return; wake();
+  [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => bell(f, i * 0.07, 0.22, 0.6));
+  [1047, 1319, 1568].forEach((f) => bell(f, 0.5, 0.16, 1.6));
+  [2093, 2637, 3136, 2637, 3136].forEach((f, i) => bell(f, 0.8 + i * 0.13, 0.06, 0.4)); }
+
+// ---- history: kept on this computer and sent to the Google Sheet ----
+const SHEET_URL = '';
+const SHEET_KEY = 'hamana-raffle-sheet';
+const sheetUrl = () => { try { return localStorage.getItem(SHEET_KEY) || SHEET_URL; } catch { return SHEET_URL; } };
+function logEvent(what, h, p) {
+  S.log = S.log || []; S.outbox = S.outbox || [];
+  const sg = p ? (SEGS.find((g) => g.id === p.seg) || {}) : {};
+  const e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), time: new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit', second: '2-digit' }),
+    no: p ? raffleNo(p) : '', part: sg.name || '', prize: p ? p.name : '', tier: p ? TIER[p.tier] : '', b: h ? h.b : '', l: h ? h.l : '', names: h ? (h.n || []).join(', ') || h.fam || '' : '', what };
+  S.log.push(e); S.outbox.push(e.id); save(); flush();
+}
+let flushing = false;
+async function flush() {
+  const url = sheetUrl(); S.outbox = S.outbox || [];
+  if (!url || flushing || !S.outbox.length || navigator.onLine === false) return syncUi();
+  flushing = true; syncUi();
+  const ids = S.outbox.slice(), events = (S.log || []).filter((e) => ids.includes(e.id));
+  const winners = S.winners.map((w) => { const x = S.prizes.find((y) => y.id === w.p); return { no: x ? raffleNo(x) : '', prize: w.prize, tier: TIER[w.tier || 'minor'], b: w.b, l: w.l, names: w.fam, time: w.at }; });
+  try {
+    await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ events, winners }) });
+    S.outbox = S.outbox.filter((id) => !ids.includes(id)); save();
+  } catch {}
+  flushing = false; syncUi();
+}
+function syncUi() {
+  const n = (S.outbox || []).length, url = sheetUrl(), el = $('sync');
+  const t = !url ? 'Google Sheet not linked yet. History is kept on this computer.' : flushing ? 'Sending to the Google Sheet…' : n ? `${n} waiting to send. They'll go once the internet is back.` : 'All saved to the Google Sheet.';
+  el.className = 'sync' + (url && !n ? ' ok' : url ? ' wait' : ''); el.title = t; $('syncLine').textContent = t;
+}
+addEventListener('online', flush); setInterval(flush, 20000);
+function histRows() {
+  const L = (S.log || []).slice().reverse();
+  $('histRows').innerHTML = L.map((e) => { const c = e.what === 'Won' ? 'won' : e.what === 'No answer' ? 'miss' : 'undo';
+    return `<tr><td>${esc(e.time)}</td><td>${e.no ? '#' + e.no + ' ' + esc(e.tier) : ''}</td><td>${e.b !== '' ? `<b>B${e.b} L${e.l}</b><br><span class="muted">${esc(e.names)}</span>` : ''}</td><td>${esc(e.prize)}</td><td class="w ${c}">${esc(e.what)}</td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">No spins yet.</td></tr>';
+}
+$('histBtn').onclick = () => { histRows(); $('sheetUrl').value = sheetUrl(); syncUi(); $('histVeil').hidden = false; };
+$('histClose').onclick = () => { $('histVeil').hidden = true; };
+$('sheetSave').onclick = () => { const v = $('sheetUrl').value.trim(); try { v ? localStorage.setItem(SHEET_KEY, v) : localStorage.removeItem(SHEET_KEY); } catch {} if (v) { S.outbox = (S.log || []).map((e) => e.id); save(); } flush(); flash(v ? 'Google Sheet linked.' : 'Google Sheet link removed.'); $('histVeil').hidden = true; };
+$('resend').onclick = () => { S.outbox = (S.log || []).map((e) => e.id); save(); flush(); };
+$('csvBtn').onclick = () => {
+  const head = ['Time', 'Raffle #', 'Part', 'Prize', 'Minor/Major', 'Block', 'Lot', 'Names', 'What happened'];
+  const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = (S.log || []).map((e) => [new Date(e.at).toLocaleString('en-PH'), e.no, e.part, e.prize, e.tier, e.b, e.l, e.names, e.what].map(q).join(','));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [head.map(q).join(','), ...rows].join('\n')], { type: 'text/csv' }));
+  a.download = 'raffle-history.csv'; document.body.appendChild(a); a.click(); a.remove();
+};
+
+// ---- spin ----
+function spin() {
+  if (spinning) return;
+  const p = curPrize();
+  if (!p) return flash('Add a prize first.');
+  if (winsFor(p) >= p.n) return flash(partDone(p.seg) ? 'This part is done. Use Next part in the Prizes panel.' : `All ${p.n} winners for ${p.name} are drawn. Pick another prize.`);
+  if (!pool().length) return flash('No houses left on the wheel for this prize.');
+  draw(); spinning = true; $('spinBtn').disabled = true;
+  const start = angle, n = slices.length, a = (Math.PI * 2) / n, target = Math.floor(Math.random() * n);
+  // land the middle of the chosen slice (with a little wobble) under the pin
+  let end = -Math.PI / 2 - (target * a + a * (0.2 + Math.random() * 0.6));
+  end -= Math.ceil((start - end) / (Math.PI * 2)) * Math.PI * 2; end += Math.PI * 2 * (6 + Math.floor(Math.random() * 3));
+  const dur = 6200, t0 = performance.now(); let last = -1;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+    angle = start + (end - start) * e; draw();
+    const u = under(); if (u && u.i !== last) { last = u.i; tick(); $('pick').textContent = label(u.h); }
+    if (k < 1) requestAnimationFrame(step); else { spinning = false; $('spinBtn').disabled = false; announce(u.h); }
+  };
+  requestAnimationFrame(step);
+}
+
+// ---- winner card with 5-second count ----
+let cur = null, timer = null;
+function announce(h) {
+  cur = h; const p = curPrize();
+  $('card').classList.remove('sorry'); $('lead').textContent = 'AND THE WINNER IS';
+  $('who').textContent = `Block ${h.b} · Lot ${h.l}`; $('fam').textContent = famOf(h);
+  $('wins').innerHTML = `wins <span class="tag ${p.tier}">${TIER[p.tier].toUpperCase()}</span><b>${esc(p.name)}</b>`; $('from').textContent = donorLine(p);
+  $('winVeil').hidden = false; $('confirm').focus();
+  fanfare();
+  count();
+}
+function count() {
+  clearInterval(timer); let s = 5; const c = $('clock');
+  $('card').classList.remove('sorry'); $('lead').textContent = 'AND THE WINNER IS';
+  c.classList.remove('up'); c.textContent = s; $('tip').textContent = 'Call out the house. They have 5 seconds to answer!';
+  $('again').textContent = 'Not here: draw again';
+  timer = setInterval(() => {
+    s--; if (s > 0) { c.textContent = s; beep(); return; }
+    clearInterval(timer);
+    $('card').classList.add('sorry'); $('lead').textContent = "TIME'S UP";
+    c.classList.add('up'); c.textContent = 'SORRY!';
+    $('tip').textContent = 'No answer from this house. Let\u2019s draw again!';
+    $('again').textContent = 'Draw again'; $('again').focus();
+    sorry();
+  }, 1000);
+}
+function closeCard() { clearInterval(timer); $('winVeil').hidden = true; }
+$('restart').onclick = count;
+$('confirm').onclick = () => {
+  const p = curPrize();
+  S.winners.push({ h: hid(cur), b: cur.b, l: cur.l, p: p.id, prize: p.name, tier: p.tier, fam: famOf(cur), at: new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' }) });
+  // move on to the next prize once this one is done
+  if (winsFor(p) >= p.n) { const nxt = inPart(p.seg).find((x) => winsFor(x) < x.n); if (nxt) S.cur = nxt.id; S.view = p.seg; }
+  save(); logEvent('Won', cur, p); closeCard(); render(); confetti();
+};
+$('again').onclick = () => {
+  const p = curPrize();
+  if (!S.absent.some((a) => a.h === hid(cur) && a.p === p.id)) S.absent.push({ h: hid(cur), b: cur.b, l: cur.l, p: p.id, prize: p.name });
+  save(); logEvent('No answer', cur, p); closeCard(); render(); setTimeout(spin, 350);
+};
+
+// ---- side panels ----
+function render() {
+  const p = curPrize();
+  $('prize').textContent = p ? p.name : 'Add a prize';
+  $('now').textContent = p ? `NOW DRAWING · RAFFLE #${raffleNo(p)} · ${TIER[p.tier].toUpperCase()} · ${winsFor(p) >= p.n ? 'ALL ' + p.n + ' DRAWN' : 'WINNER ' + (winsFor(p) + 1) + ' OF ' + p.n}` : 'NOW DRAWING';
+  $('donor').textContent = p ? donorLine(p) : '';
+  $('count').textContent = `${pool().length} houses on the wheel${ruleNote(p)}`;
+  $('rule').value = S.rule || 'tier';
+  const ps = parts(), vid = viewPart(), k = ps.findIndex((g) => g.id === vid), sg = ps[k];
+  const nav = sg ? `<div class="part"><button class="nav" data-go="${k - 1}" ${k <= 0 ? 'disabled' : ''} aria-label="Previous part">‹</button><div class="mid"><small>PART ${k + 1} OF ${ps.length}</small><b>${esc(sg.name)}</b>${sg.time ? `<span>${esc(sg.time)}</span>` : ''}</div><button class="nav" data-go="${k + 1}" ${k >= ps.length - 1 ? 'disabled' : ''} aria-label="Next part">›</button></div>` : '';
+  const items = sg ? inPart(sg.id).map((x) => { const w = winsFor(x);
+    return `<div style="display:flex;align-items:center"><button class="prz" data-p="${esc(x.id)}" aria-pressed="${x.id === S.cur}"><span style="flex:1"><span style="display:flex;gap:8px"><span class="nm"><span class="tag ${x.tier}">#${raffleNo(x)} ${TIER[x.tier].toUpperCase()}</span>${esc(x.name)}</span><span class="ct">${w} of ${x.n}${w >= x.n ? ' · done' : ''}</span></span><span class="dn">${esc(donorLine(x))}</span><span class="bar"><i style="width:${Math.round(w / x.n * 100)}%"></i></span></span></button>${w ? '' : `<button class="x" data-del="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">×</button>`}</div>`; }).join('') : '';
+  const nx = ps[k + 1];
+  const foot = sg && partDone(sg.id) ? (nx ? `<button class="nextpart" data-next="${esc(nx.id)}">All done here. Next part ›<small>${esc(nx.name)}${nx.time ? ' · ' + esc(nx.time) : ''}</small></button>` : '<div class="partdone">That was the last part. All prizes are drawn!</div>') : '';
+  $('prizes').innerHTML = nav + items + foot || '<p class="muted">No prizes yet.</p>';
+  $('wCount').textContent = S.winners.length ? `${S.winners.length} so far` : '';
+  $('winners').innerHTML = S.winners.slice().reverse().map((w) => `<div class="row"><b>B${w.b} L${w.l}</b><span><span class="tag ${w.tier || 'minor'}">${TIER[w.tier || 'minor'].toUpperCase()}</span>${esc(w.prize)}<br>${esc(w.fam)}${w.fam ? ' · ' : ''}${esc(w.at)}</span></div>`).join('') || '<p class="muted">No winners yet.</p>';
+  $('absent').innerHTML = S.absent.slice().reverse().map((a) => `<div class="row"><b>B${a.b} L${a.l}</b><span>missed ${esc(a.prize)}</span></div>`).join('') || '<p class="muted">Everyone answered so far.</p>';
+  $('sound').textContent = S.sound ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', S.sound);
+  fitStage(); draw();
+}
+$('prizes').addEventListener('click', (e) => {
+  const d = e.target.closest('[data-del]'); if (d) { S.prizes = S.prizes.filter((x) => x.id !== d.dataset.del); if (S.cur === d.dataset.del) S.cur = S.prizes[0]?.id; save(); render(); return; }
+  const g = e.target.closest('[data-go]'); if (g && !g.disabled) { const ps = parts(), x = ps[+g.dataset.go]; if (x) goPart(x.id, false); return; }
+  const nx = e.target.closest('[data-next]'); if (nx && !spinning) { goPart(nx.dataset.next, true); return; }
+  const b = e.target.closest('[data-p]'); if (b && !spinning) { S.cur = b.dataset.p; save(); render(); }
+});
+$('addPrize').addEventListener('submit', (e) => { e.preventDefault(); const nm = $('pName').value.trim(); if (!nm) return; S.prizes.push({ id: 'p' + Date.now(), seg: viewPart() || 'su', tier: $('pTier').value, donor: '', name: nm, n: Math.max(1, +$('pCount').value || 1) }); if (!S.cur) S.cur = S.prizes[0].id; $('pName').value = ''; $('pCount').value = 1; save(); render(); });
+$('undo').onclick = () => { const w = S.winners.pop(); if (!w) return; logEvent('Undone, back on the wheel', S.houses.find((h) => hid(h) === w.h) || { b: w.b, l: w.l, n: [], fam: w.fam }, S.prizes.find((x) => x.id === w.p)); S.cur = w.p; S.view = (S.prizes.find((x) => x.id === w.p) || {}).seg; save(); render(); flash(`B${w.b} L${w.l} is back on the wheel.`); };
+let armed = false;
+$('reset').onclick = () => { if (!armed) { armed = true; $('reset').textContent = 'Tap again to clear all winners'; $('reset').classList.add('red'); setTimeout(() => { armed = false; $('reset').textContent = 'Start over'; $('reset').classList.remove('red'); }, 4000); return; } armed = false; logEvent('Start over: winners cleared', null, null); S.winners = []; S.absent = []; S.cur = S.prizes[0]?.id; S.view = S.prizes[0]?.seg; $('reset').textContent = 'Start over'; $('reset').classList.remove('red'); save(); render(); };
+$('sound').onclick = () => { S.sound = !S.sound; save(); render(); };
+$('rule').onchange = (e) => { S.rule = e.target.value; save(); render(); };
+// In stage view, size the wheel so everything fits on one screen with no scrolling
+function fitStage() {
+  const box = document.querySelector('.wheelbox');
+  if (!document.body.classList.contains('on-stage')) { box.style.removeProperty('--w'); return; }
+  box.style.setProperty('--w', '200px');
+  const top = box.getBoundingClientRect().top + scrollY - 200 * 0.055 - 6, under = $('under').offsetHeight + 8, room = innerHeight - top - under - 14;
+  const w = Math.max(220, Math.min(room / 1.055 - 6, document.querySelector('.main').clientWidth, 1100));
+  box.style.setProperty('--w', Math.floor(w) + 'px');
+}
+addEventListener('resize', fitStage); document.addEventListener('fullscreenchange', () => setTimeout(fitStage, 100));
+function setStage(on) { document.body.classList.toggle('on-stage', on); const b = $('stageBtn'); b.textContent = on ? 'Exit stage view' : 'Stage view'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); try { localStorage.setItem('hamana-raffle-stage', on ? '1' : ''); } catch {} fitStage(); scrollTo(0, 0); draw(); }
+$('stageBtn').onclick = () => setStage(!document.body.classList.contains('on-stage'));
+try { if (localStorage.getItem('hamana-raffle-stage')) setTimeout(() => setStage(true), 0); } catch {}
+$('full').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
+$('spinBtn').onclick = spin;
+addEventListener('keydown', (e) => { if (e.code === 'Space' && $('winVeil').hidden && $('houseVeil').hidden && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); spin(); } });
+
+// ---- houses editor ----
+$('housesBtn').onclick = () => { $('houseText').value = S.houses.map((h) => `${h.b} ${h.l} ${h.n.join(', ')}`.trim()).join('\n'); $('houseVeil').hidden = false; $('houseText').focus(); };
+$('hCancel').onclick = () => { $('houseVeil').hidden = true; };
+$('hSave').onclick = () => {
+  const list = $('houseText').value.split('\n').map((ln) => ln.match(/^\s*B?\s*(\d+)\D+?(\d+)\s*(.*)$/i)).filter(Boolean).map((m) => ({ b: +m[1], l: +m[2], n: m[3].split(',').map((s) => s.trim()).filter(Boolean) }));
+  if (!list.length) return flash('Type at least one house, like 24 7.');
+  S.houses = list; save(); $('houseVeil').hidden = true; render();
+};
+
+// ---- small helpers ----
+function flash(t) { const u = $('under'); u.querySelector('small').textContent = t; setTimeout(() => { u.querySelector('small').textContent = 'PRESS SPIN OR THE SPACE BAR'; }, 3500); }
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight; Object.assign(c.style, { position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 30 });
+  document.body.appendChild(c); const g = c.getContext('2d'), P = Array.from({ length: 160 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, v: 2 + Math.random() * 4, r: Math.random() * 6.28, s: 6 + Math.random() * 8, col: ['#F2B53A', '#E4EFDF', '#2E6B3E', '#F5F6F0'][Math.floor(Math.random() * 4)] }));
+  let t = 0; const f = () => { g.clearRect(0, 0, c.width, c.height); P.forEach((p) => { p.y += p.v; p.x += Math.sin(p.y / 30); p.r += 0.1; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.col; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); }); if (++t < 220) requestAnimationFrame(f); else c.remove(); };
+  f(); cheer();
+}
+
+const start = (d) => { load(d && d.houses ? d : null); render(); flush(); document.fonts?.ready.then(draw); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
