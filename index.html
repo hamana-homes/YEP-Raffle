@@ -119,6 +119,8 @@ body.on-stage .now{font-size:15px}
 .hist th,.hist td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 .hist th{position:sticky;top:0;background:var(--forest);font-size:12px;color:var(--soft)}
 .hist td.w{font-weight:800;white-space:nowrap}.hist td.w.won{color:#8FE09B}.hist td.w.miss{color:var(--gold)}.hist td.w.undo{color:#F0A27A}
+.dialog select.url option{color:#17231B}
+.dialog label.muted select,.dialog label.muted input{margin-top:6px}
 .dialog textarea{width:100%;min-height:240px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.2);color:var(--ground);padding:12px;font:15px/1.5 Figtree,sans-serif}
 @media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.wheelbox{--w:min(100%,92vw)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -188,13 +190,28 @@ body.on-stage .now{font-size:15px}
 
 <div class="veil" id="histVeil" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="histH">
-    <h2 id="histH">Raffle history <small class="muted" style="font-size:12px;font-weight:600">· wheel version 14</small></h2>
+    <h2 id="histH">Raffle history <small class="muted" style="font-size:12px;font-weight:600">· wheel version 16</small></h2>
     <p class="muted">Every spin is kept on this computer, even with no internet and even after Start over. When the Google Sheet is linked, each spin is also added there. If the internet drops, spins wait here and send by themselves once it's back.</p>
     <p id="syncLine" style="font-weight:700"></p>
     <div class="hist"><table><thead><tr><th>Time</th><th>Raffle</th><th>House</th><th>Prize</th><th>What happened</th></tr></thead><tbody id="histRows"></tbody></table></div>
     <label class="muted" for="sheetUrl">Google Sheet link (the web app link that ends in /exec)</label>
     <input class="url" id="sheetUrl" placeholder="https://script.google.com/macros/s/…/exec">
     <div class="acts" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" id="csvBtn">Download history</button><button class="btn" id="resend">Send everything again</button><button class="btn" id="histClose">Close</button><button class="btn gold" id="sheetSave">Save link</button></div>
+  </div>
+</div>
+
+<div class="veil" id="editVeil" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="eH">
+    <h2 id="eH">Edit prize</h2>
+    <label class="muted" for="eName">Prize</label><input class="url" id="eName">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <label class="muted" style="flex:1;min-width:140px">Minor or major<select class="url" id="eTier"><option value="minor">Minor</option><option value="major">Major</option></select></label>
+      <label class="muted" style="flex:1;min-width:140px">How many winners<input class="url" id="eN" type="number" min="1"></label>
+    </div>
+    <label class="muted" for="eDonor">Donated by (leave empty for "From a kind neighbor")</label><input class="url" id="eDonor" placeholder="e.g. Angie · B36 L7">
+    <label class="muted" for="eSeg">Part of the program</label><select class="url" id="eSeg"></select>
+    <p class="muted" id="eNote"></p>
+    <div class="acts" style="justify-content:space-between;flex-wrap:wrap"><button class="btn" id="eDel">Remove prize</button><span style="display:flex;gap:8px"><button class="btn" id="eCancel">Cancel</button><button class="btn gold" id="eSave">Save</button></span></div>
   </div>
 </div>
 
@@ -246,7 +263,7 @@ const PRIZES = [
   ['s6', 'major', 'French Connection watch', 1, ''],
   ['sx', 'minor', 'Toyota GR travel mug', 1, JADE],
   ['sx', 'minor', 'Toyota air compressor', 1, JADE],
-  ['sx', 'major', 'Toyota early warning signs', 1, JADE],
+  ['sx', 'minor', 'Toyota early warning signs', 1, JADE],
 ].map(([seg, tier, name, n, donor], i) => ({ id: 'p' + (i + 1), seg, tier, name, n, donor }));
 const KEY = 'hamana-raffle-v2';
 const $ = (i) => document.getElementById(i);
@@ -256,9 +273,11 @@ const label = (h) => `B${h.b} L${h.l}`;
 const famOf = (h) => h.n.length ? (h.n.length > 3 ? h.n.slice(0, 3).join(', ') + ' + ' + (h.n.length - 3) : h.n.join(', ')) : '';
 
 let S;
-function fresh() { return { houses: HOUSES, prizes: PRIZES, cur: 'p1', winners: [], absent: [], sound: true, rule: 'tier', namesV: 2 }; }
+function fresh() { return { houses: HOUSES, prizes: PRIZES, cur: 'p1', winners: [], absent: [], sound: true, rule: 'tier', namesV: 2, fix1: 1 }; }
 function load(d) { S = d && d.houses ? d : (() => { try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { return fresh(); } })();
   // names updated from the attendance sheet: fill them into a wheel that was already saved
+  // Toyota early warning signs is a minor prize (was set as major)
+  if (!S.fix1) { S.prizes.forEach((x) => { if (x.name === 'Toyota early warning signs') x.tier = 'minor'; }); S.winners.forEach((w) => { if (w.prize === 'Toyota early warning signs') w.tier = 'minor'; }); S.fix1 = 1; save(); }
   if (S.namesV !== 2) { const by = new Map(HOUSES.map((h) => [hid(h), h.n])); S.houses.forEach((h) => { if (by.has(hid(h))) h.n = by.get(hid(h)); }); S.winners.forEach((w) => { const h = S.houses.find((x) => hid(x) === w.h); if (h) w.fam = famOf(h); }); S.namesV = 2; save(); }
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
@@ -386,6 +405,33 @@ $('csvBtn').onclick = () => {
   a.download = 'raffle-history.csv'; document.body.appendChild(a); a.click(); a.remove();
 };
 
+// ---- edit a prize ----
+let editId = null, delArmed = false;
+function openEdit(id) {
+  const x = S.prizes.find((y) => y.id === id); if (!x) return; editId = id; delArmed = false;
+  const w = winsFor(x);
+  $('eName').value = x.name; $('eTier').value = x.tier; $('eN').value = x.n; $('eN').min = Math.max(1, w); $('eDonor').value = x.donor || '';
+  $('eSeg').innerHTML = SEGS.filter((g) => g.id !== 'su' || x.seg === 'su').map((g) => `<option value="${g.id}">${esc(g.name)}${g.time ? ' · ' + g.time : ''}</option>`).join(''); $('eSeg').value = x.seg;
+  $('eNote').textContent = w ? `${w} winner${w > 1 ? 's' : ''} already drawn for this prize, so it can't be removed.` : '';
+  $('eDel').hidden = !!w; $('eDel').textContent = 'Remove prize'; $('eDel').classList.remove('red');
+  $('editVeil').hidden = false; $('eName').focus();
+}
+$('eCancel').onclick = () => { $('editVeil').hidden = true; };
+$('eSave').onclick = () => {
+  const x = S.prizes.find((y) => y.id === editId); if (!x) return;
+  const nm = $('eName').value.trim(); if (!nm) return $('eName').focus();
+  const w = winsFor(x), seg = $('eSeg').value;
+  x.name = nm; x.tier = $('eTier').value; x.n = Math.max(w, 1, +$('eN').value || 1); x.donor = $('eDonor').value.trim();
+  if (seg !== x.seg) { S.prizes = S.prizes.filter((y) => y !== x); x.seg = seg; let at = -1; S.prizes.forEach((y, i) => { if (y.seg === seg) at = i; }); if (at < 0) { const order = SEGS.map((g) => g.id); at = S.prizes.findIndex((y) => order.indexOf(y.seg) > order.indexOf(seg)) - 1; if (at < -1) at = S.prizes.length - 1; } S.prizes.splice(at + 1, 0, x); }
+  S.winners.forEach((v) => { if (v.p === x.id) { v.prize = x.name; v.tier = x.tier; } });
+  save(); $('editVeil').hidden = true; render(); flash('Prize updated.');
+};
+$('eDel').onclick = () => {
+  if (!delArmed) { delArmed = true; $('eDel').textContent = 'Tap again to remove'; $('eDel').classList.add('red'); return; }
+  S.prizes = S.prizes.filter((x) => x.id !== editId); if (S.cur === editId) S.cur = (S.prizes.find((x) => winsFor(x) < x.n) || S.prizes[0])?.id;
+  save(); $('editVeil').hidden = true; render(); flash('Prize removed.');
+};
+
 // ---- spin ----
 function spin() {
   if (spinning) return;
@@ -412,6 +458,7 @@ function spin() {
 let cur = null, timer = null;
 function announce(h) {
   cur = h; const p = curPrize();
+  S.pending = { h: hid(h), p: p.id }; save(); // so a refresh brings this card back
   $('card').classList.remove('sorry'); $('lead').textContent = 'AND THE WINNER IS';
   $('who').textContent = `Block ${h.b} · Lot ${h.l}`; $('fam').textContent = famOf(h);
   $('wins').innerHTML = `wins <span class="tag ${p.tier}">${TIER[p.tier].toUpperCase()}</span><b>${esc(p.name)}</b>`; $('from').textContent = donorLine(p);
@@ -434,7 +481,7 @@ function count() {
     sorry();
   }, 1000);
 }
-function closeCard() { clearInterval(timer); $('winVeil').hidden = true; }
+function closeCard() { clearInterval(timer); $('winVeil').hidden = true; S.pending = null; save(); }
 $('restart').onclick = count;
 $('confirm').onclick = () => {
   const p = curPrize();
@@ -460,7 +507,7 @@ function render() {
   const ps = parts(), vid = viewPart(), k = ps.findIndex((g) => g.id === vid), sg = ps[k];
   const nav = sg ? `<div class="part"><button class="nav" data-go="${k - 1}" ${k <= 0 ? 'disabled' : ''} aria-label="Previous part">‹</button><div class="mid"><small>PART ${k + 1} OF ${ps.length}</small><b>${esc(sg.name)}</b>${sg.time ? `<span>${esc(sg.time)}</span>` : ''}</div><button class="nav" data-go="${k + 1}" ${k >= ps.length - 1 ? 'disabled' : ''} aria-label="Next part">›</button></div>` : '';
   const items = sg ? inPart(sg.id).map((x) => { const w = winsFor(x);
-    return `<div style="display:flex;align-items:center"><button class="prz" data-p="${esc(x.id)}" aria-pressed="${x.id === S.cur}"><span style="flex:1"><span style="display:flex;gap:8px"><span class="nm"><span class="tag ${x.tier}">#${raffleNo(x)} ${TIER[x.tier].toUpperCase()}</span>${esc(x.name)}</span><span class="ct">${w} of ${x.n}${w >= x.n ? ' · done' : ''}</span></span><span class="dn">${esc(donorLine(x))}</span><span class="bar"><i style="width:${Math.round(w / x.n * 100)}%"></i></span></span></button>${w ? '' : `<button class="x" data-del="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">×</button>`}</div>`; }).join('') : '';
+    return `<div style="display:flex;align-items:center"><button class="prz" data-p="${esc(x.id)}" aria-pressed="${x.id === S.cur}"><span style="flex:1"><span style="display:flex;gap:8px"><span class="nm"><span class="tag ${x.tier}">#${raffleNo(x)} ${TIER[x.tier].toUpperCase()}</span>${esc(x.name)}</span><span class="ct">${w} of ${x.n}${w >= x.n ? ' · done' : ''}</span></span><span class="dn">${esc(donorLine(x))}</span><span class="bar"><i style="width:${Math.round(w / x.n * 100)}%"></i></span></span></button><button class="x" data-edit="${esc(x.id)}" aria-label="Edit ${esc(x.name)}" title="Edit">✎</button></div>`; }).join('') : '';
   const nx = ps[k + 1];
   const foot = sg && partDone(sg.id) ? (nx ? `<button class="nextpart" data-next="${esc(nx.id)}">All done here. Next part ›<small>${esc(nx.name)}${nx.time ? ' · ' + esc(nx.time) : ''}</small></button>` : '<div class="partdone">That was the last part. All prizes are drawn!</div>') : '';
   $('prizes').innerHTML = nav + items + foot || '<p class="muted">No prizes yet.</p>';
@@ -471,7 +518,7 @@ function render() {
   fitStage(); draw();
 }
 $('prizes').addEventListener('click', (e) => {
-  const d = e.target.closest('[data-del]'); if (d) { S.prizes = S.prizes.filter((x) => x.id !== d.dataset.del); if (S.cur === d.dataset.del) S.cur = S.prizes[0]?.id; save(); render(); return; }
+  const ed = e.target.closest('[data-edit]'); if (ed && !spinning) { openEdit(ed.dataset.edit); return; }
   const g = e.target.closest('[data-go]'); if (g && !g.disabled) { const ps = parts(), x = ps[+g.dataset.go]; if (x) goPart(x.id, false); return; }
   const nx = e.target.closest('[data-next]'); if (nx && !spinning) { goPart(nx.dataset.next, true); return; }
   const b = e.target.closest('[data-p]'); if (b && !spinning) { S.cur = b.dataset.p; save(); render(); }
@@ -497,7 +544,7 @@ $('stageBtn').onclick = () => setStage(!document.body.classList.contains('on-sta
 try { if (localStorage.getItem('hamana-raffle-stage')) setTimeout(() => setStage(true), 0); } catch {}
 $('full').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
 $('spinBtn').onclick = spin;
-addEventListener('keydown', (e) => { if (e.code === 'Space' && $('winVeil').hidden && $('houseVeil').hidden && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); spin(); } });
+addEventListener('keydown', (e) => { if (e.code === 'Space' && $('winVeil').hidden && $('houseVeil').hidden && $('editVeil').hidden && $('histVeil').hidden && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); spin(); } });
 
 // ---- houses editor ----
 $('housesBtn').onclick = () => { $('houseText').value = S.houses.map((h) => `${h.b} ${h.l} ${h.n.join(', ')}`.trim()).join('\n'); $('houseVeil').hidden = false; $('houseText').focus(); };
@@ -518,7 +565,10 @@ function confetti() {
   f(); cheer();
 }
 
-const start = (d) => { load(d && d.houses ? d : null); render(); flush(); document.fonts?.ready.then(draw); };
+const start = (d) => { load(d && d.houses ? d : null); render(); flush(); document.fonts?.ready.then(draw);
+  // the page was refreshed while a winner card was open: show it again
+  const pd = S.pending, h = pd && S.houses.find((x) => hid(x) === pd.h); if (h && S.prizes.some((x) => x.id === pd.p)) { S.cur = pd.p; render(); announce(h); } else if (pd) { S.pending = null; save(); } };
+addEventListener('pagehide', save);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
